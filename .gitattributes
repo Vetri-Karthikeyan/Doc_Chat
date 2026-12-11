@@ -1,0 +1,8 @@
+# Keep LF line endings in the repo (Docker/Linux friendly)
+* text=auto eol=lf
+
+# Binary files: never touch line endings
+*.pdf binary
+*.docx binary
+*.ico binary
+*.png binary

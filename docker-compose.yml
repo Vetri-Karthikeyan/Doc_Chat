@@ -1,0 +1,60 @@
+# One command: cp .env.example .env  (set GEMINI_API_KEY and JWT_SECRET)  &&  docker compose up --build
+# Fully local AI instead:  set AI_PROVIDER=ollama in .env, then  docker compose --profile ollama up --build
+#   and pull the models once:  docker compose exec ollama ollama pull qwen2.5:7b-instruct
+#                              docker compose exec ollama ollama pull mxbai-embed-large
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # Not published to the host: only the backend can reach the database.
+    # For local dev (backend/tests outside Docker), uncomment to expose it on localhost:5432:
+    # ports:
+    #   - "5432:5432"
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://rag:rag@db:5432/rag
+      FRONTEND_ORIGIN: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      # Only used when AI_PROVIDER=ollama (the ollama service below, started with --profile ollama).
+      OLLAMA_URL: http://ollama:11434
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    # Not published to the host: only the backend talks to it.
+
+volumes:
+  pgdata:
+  ollama:
