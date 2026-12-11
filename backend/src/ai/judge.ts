@@ -13,7 +13,10 @@ import { neutraliseSourceTags } from "../rag/prompt.js";
  * So the default gate keeps "partly answers or better" and drops "merely on-topic".
  */
 
-const PASSAGE_CHARS = 800;
+// The judge must see the whole chunk: an earlier 800-char cut hid table rows lower in a chunk, so questions about
+// them were wrongly refused. Chunks stay under targetChars + maxChars (~4000, see ingest/chunker.ts); this is only a
+// safety cap.
+const PASSAGE_CHARS = 4000;
 
 export const JUDGE_SYSTEM = `You are a relevance judge for a document search system. For each numbered passage, score how useful it is for answering the question:
 10 = states the answer directly
