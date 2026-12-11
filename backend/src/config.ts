@@ -16,7 +16,8 @@ const schema = z.object({
   AI_PROVIDER: z.enum(["gemini", "ollama", "live", "mock"]).default("gemini"),
 
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_ANSWER_MODEL: z.string().default("gemini-3.8-flash"),
+  // Not gemini-3.8-flash: its free-tier quota is tiny, so answers stalled in 429 retries during the eval.
+  GEMINI_ANSWER_MODEL: z.string().default("gemini-3.6-flash"),
   GEMINI_FAST_MODEL: z.string().default("gemini-3.5-flash-lite"),
   GEMINI_EMBED_MODEL: z.string().default("gemini-embedding-001"),
   // Max embedding requests per minute (each request carries up to 100 chunks). Free-tier limits vary by project.

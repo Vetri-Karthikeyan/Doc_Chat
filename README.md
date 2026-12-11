@@ -57,6 +57,17 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the typecheck, 
 
 The suite runs against a real Postgres (`TEST_DATABASE_URL`, default `postgres://rag:rag@localhost:5432/rag_test`) with an offline mock AI provider, so it needs no API keys. It covers: two users never seeing each other's documents, chunks or chats; new versions replacing old ones in answers; refusing to answer off-topic questions; hard deletion of documents, chunks and derived answers; account deletion; table-aware PDF parsing and chunking; citation and prompt-injection handling.
 
+### Answer-quality eval
+
+```bash
+docker compose up --build -d     # with your real AI provider configured
+cd backend && npm run eval        # EVAL_API_URL overrides http://localhost:4000
+```
+
+It signs up a throwaway user, uploads the sample handbook and contract, and asks 19 questions with known answers: facts in text, single rows deep inside tables, questions the documents can't answer (must refuse), and the same questions after uploading handbook v2 (must use v2 only, and cite it). It checks each answer's content and citations, then deletes the account. Exit code 1 means a wrong answer.
+
+Latest run (Gemini, free tier): **19/19 correct, 0 wrong, 0 wrongly refused, 0 ungrounded.** The median answer took 9.7s. The slowest took up to 165s because the SDK backs off on free-tier rate limits when questions arrive back to back.
+
 ---
 
 ## How it works
@@ -183,5 +194,7 @@ I made Gemini the default because the brief requires that anyone can run it with
   - It called the Messages API with `temperature: 0` for deterministic answers. The installed Anthropic SDK's changelog showed `temperature` had been deprecated and removed from the current API, so the parameter was dropped. Caught by checking the installed SDK rather than trusting memory.
   - It wrote PDF parsing against an older `pdfjs-dist` API (`doc.destroy()`, `isEvalSupported`). Running the parser against a real sample PDF crashed (`doc.destroy is not a function`), and `tsc` rejected the option; in v6 `destroy()` moved to the loading task.
   - Its first chunker lost a table's header when a chunk ended mid-table and the next line was a heading. Caught by printing chunk boundaries for the sample handbook and seeing continuation rows with no header; fixed by looking up the header of whichever table the carried-over rows belong to.
+  - It cut each passage to 800 characters before the relevance judge scored it, as the plan said. A test on the first table row passed, but the eval refused questions about rows further down (West-13, South-21, Central-24). Those rows sat past character 800 of their chunk, so the judge never saw them. The judge now gets the whole chunk, and a unit test guards it.
+  - It picked `gemini-3.8-flash` as the answer model. The model exists, but its free-tier quota ran out within one eval run (HTTP 429), so answers took up to 105s and then failed. The default is now `gemini-3.6-flash`.
 
 > _Add your own example here in your own words, e.g. something you noticed while testing with your own documents._
