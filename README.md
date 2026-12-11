@@ -1,5 +1,7 @@
 # DocChat — chat with your documents
 
+[![CI](https://github.com/Vetri-Karthikeyan/Doc_Chat/actions/workflows/ci.yml/badge.svg)](https://github.com/Vetri-Karthikeyan/Doc_Chat/actions/workflows/ci.yml)
+
 Sign up, upload your own documents (PDF, Word, text, Markdown), and ask questions in plain language. Every answer cites the exact passage and page it came from, and if the answer isn't in your documents, DocChat says so instead of guessing.
 
 Built from scratch with retrieval-augmented generation: Next.js + Tailwind frontend, Express backend, TypeScript throughout, Postgres + pgvector. AI runs on Google Gemini's free tier by default (answers, embeddings, relevance judging), or fully locally with Ollama.
@@ -50,6 +52,8 @@ Embeddings from different models aren't comparable, so each document remembers w
 ```bash
 cd backend && npm test
 ```
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the typecheck, this suite, the frontend lint and build, and `docker compose build` on every push.
 
 The suite runs against a real Postgres (`TEST_DATABASE_URL`, default `postgres://rag:rag@localhost:5432/rag_test`) with an offline mock AI provider, so it needs no API keys. It covers: two users never seeing each other's documents, chunks or chats; new versions replacing old ones in answers; refusing to answer off-topic questions; hard deletion of documents, chunks and derived answers; account deletion; table-aware PDF parsing and chunking; citation and prompt-injection handling.
 
