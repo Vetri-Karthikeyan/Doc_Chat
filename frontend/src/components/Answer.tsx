@@ -116,7 +116,7 @@ export function SourcePanel({ c, onClose }: { c: Citation; onClose: () => void }
             <p className="mt-1 text-xs text-amber-700">This version has been replaced or deleted since this answer.</p>
           )}
         </div>
-        <button onClick={onClose} aria-label="Close source" className="rounded p-1 text-stone-400 hover:bg-stone-100">
+        <button onClick={onClose} aria-label="Close source" className="rounded p-2 text-stone-400 hover:bg-stone-100">
           ×
         </button>
       </div>

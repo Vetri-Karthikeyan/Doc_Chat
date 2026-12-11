@@ -110,7 +110,7 @@ function Documents() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
@@ -166,7 +166,10 @@ function Documents() {
             dragging ? "border-accent-600 bg-accent-50" : "border-stone-300 bg-white hover:border-stone-400"
           }`}
         >
-          <p className="font-medium">Drop files here or click to upload</p>
+          <p className="font-medium">
+            <span className="pointer-coarse:hidden">Drop files here or click to upload</span>
+            <span className="hidden pointer-coarse:inline">Tap to choose files</span>
+          </p>
           <p className="mt-1 text-stone-500">PDF, Word (.docx), text or Markdown · up to 25 MB each</p>
           {uploading > 0 && <p className="mt-2 text-accent-700">Uploading {uploading} file(s)…</p>}
         </div>
@@ -180,7 +183,7 @@ function Documents() {
                   n.kind === "error" ? "bg-red-50 text-red-700" : "bg-accent-50 text-accent-700"
                 }`}
               >
-                <span>{n.text}</span>
+                <span className="min-w-0 break-words">{n.text}</span>
                 <button
                   aria-label="Dismiss"
                   onClick={() => setNotices((p) => p.filter((_, j) => j !== i))}
@@ -283,10 +286,11 @@ function FamilyCard({
 
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-4">
-      <div className="flex items-start justify-between gap-4">
+      {/* Phones: name on top, actions below. From sm up: side by side. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate font-medium">{family.filename}</h2>
+            <h2 className="min-w-0 max-w-full truncate font-medium">{family.filename}</h2>
             <span className="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">v{shown.version}</span>
             <StatusBadge doc={shown} />
           </div>
@@ -295,7 +299,7 @@ function FamilyCard({
             {formatBytes(shown.size_bytes)} · uploaded {new Date(shown.created_at).toLocaleString()}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="-ml-2 flex shrink-0 flex-wrap items-center gap-1 sm:ml-0">
           {current && (
             <Link href={`/chat?doc=${family.familyId}`} className={btn.ghost}>
               Ask
@@ -348,8 +352,8 @@ function FamilyCard({
           {showVersions && (
             <ul className="mt-2 divide-y divide-stone-100 rounded-md border border-stone-100 text-sm">
               {family.versions.map((v) => (
-                <li key={v.id} className="flex items-center justify-between px-3 py-2">
-                  <span>
+                <li key={v.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
+                  <span className="min-w-0 break-words">
                     v{v.version} · {v.filename} · {new Date(v.created_at).toLocaleDateString()}{" "}
                     {v.is_current ? (
                       <span className="text-accent-700">current</span>

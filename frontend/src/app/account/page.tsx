@@ -37,7 +37,7 @@ function Account() {
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
-      <p className="mt-1 text-sm text-stone-500">Signed in as {user?.email}</p>
+      <p className="mt-1 break-all text-sm text-stone-500">Signed in as {user?.email}</p>
 
       <form onSubmit={remove} className="mt-8 rounded-xl border border-red-200 bg-white p-5">
         <h2 className="font-medium text-red-700">Delete account</h2>
@@ -54,7 +54,7 @@ function Account() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-base sm:text-sm"
         />
         {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
         <button type="submit" disabled={busy} className={`${btn.danger} mt-4`}>

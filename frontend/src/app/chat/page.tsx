@@ -31,6 +31,7 @@ function Chat() {
   const [streaming, setStreaming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [source, setSource] = useState<Citation | null>(null);
+  const [showChats, setShowChats] = useState(false); // conversation drawer on phones
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -54,6 +55,7 @@ function Chat() {
 
   async function openConversation(id: string) {
     abortRef.current?.abort();
+    setShowChats(false);
     setActiveId(id);
     setSource(null);
     setError(null);
@@ -63,6 +65,7 @@ function Chat() {
 
   function newChat() {
     abortRef.current?.abort();
+    setShowChats(false);
     setActiveId(null);
     setMessages([]);
     setSource(null);
@@ -122,43 +125,75 @@ function Chat() {
   const ready = families.filter((f) => f.current);
   const noDocs = families.length > 0 ? ready.length === 0 : false;
 
+  const conversationList = (
+    <>
+      <div className="p-3">
+        <button
+          onClick={newChat}
+          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm font-medium hover:bg-stone-100"
+        >
+          + New chat
+        </button>
+      </div>
+      <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+        {conversations.length === 0 && <li className="px-2 py-1.5 text-sm text-stone-400">No chats yet</li>}
+        {conversations.map((c) => (
+          <li key={c.id} className="group flex items-center">
+            <button
+              onClick={() => openConversation(c.id)}
+              className={`min-w-0 flex-1 truncate rounded-md px-2 py-2 text-left text-sm md:py-1.5 ${
+                c.id === activeId ? "bg-stone-100 font-medium" : "text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              {c.title}
+            </button>
+            {/* Hover-only with a mouse; always visible on touch screens, which can't hover. */}
+            <button
+              onClick={() => deleteConversation(c.id)}
+              aria-label={`Delete chat ${c.title}`}
+              className="ml-1 rounded px-2 py-1 text-stone-400 hover:text-red-600 pointer-fine:invisible pointer-fine:group-hover:visible pointer-fine:focus-visible:visible"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+
   return (
     <div className="flex h-full">
-      {/* Conversations */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200 bg-white md:flex">
-        <div className="p-3">
-          <button
-            onClick={newChat}
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm font-medium hover:bg-stone-100"
-          >
-            + New chat
-          </button>
-        </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-          {conversations.map((c) => (
-            <li key={c.id} className="group flex items-center">
+      {/* Conversations: sidebar from md up, drawer below */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200 bg-white md:flex">{conversationList}</aside>
+      {showChats && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Chats">
+          <div className="absolute inset-0 bg-stone-900/30" onClick={() => setShowChats(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
+              <p className="font-medium">Chats</p>
               <button
-                onClick={() => openConversation(c.id)}
-                className={`min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-left text-sm ${
-                  c.id === activeId ? "bg-stone-100 font-medium" : "text-stone-700 hover:bg-stone-50"
-                }`}
-              >
-                {c.title}
-              </button>
-              <button
-                onClick={() => deleteConversation(c.id)}
-                aria-label={`Delete chat ${c.title}`}
-                className="invisible ml-1 rounded px-1 text-stone-400 hover:text-red-600 group-hover:visible"
+                onClick={() => setShowChats(false)}
+                aria-label="Close chats"
+                className="rounded p-2 text-stone-400 hover:bg-stone-100"
               >
                 ×
               </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
+            </div>
+            {conversationList}
+          </aside>
+        </div>
+      )}
 
       {/* Messages */}
       <section className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-white px-3 py-2 md:hidden">
+          <button onClick={() => setShowChats(true)} className="rounded-md px-2 py-1 text-sm text-stone-600 hover:bg-stone-100">
+            ☰ Chats
+          </button>
+          <button onClick={newChat} className="rounded-md px-2 py-1 text-sm font-medium text-accent-700 hover:bg-stone-100">
+            + New chat
+          </button>
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-3xl px-4 py-6">
             {messages.length === 0 && streaming === null && (
@@ -192,7 +227,7 @@ function Chat() {
               {messages.map((m) =>
                 m.role === "user" ? (
                   <div key={m.id} className="flex justify-end">
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-stone-800 px-4 py-2 text-[15px] text-white">
+                    <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-stone-800 px-4 py-2 text-[15px] text-white">
                       {m.content}
                     </div>
                   </div>
@@ -249,7 +284,8 @@ function Chat() {
                 }}
                 rows={1}
                 placeholder="Ask a question about your documents…"
-                className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
+                // 16px on phones: iOS zooms into any input smaller than that.
+                className="max-h-40 min-h-[36px] min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none sm:text-[15px]"
               />
               {streaming !== null ? (
                 <button
@@ -270,12 +306,14 @@ function Chat() {
               )}
             </div>
             <div className="mt-2 flex items-center gap-2 text-xs text-stone-500">
-              <label htmlFor="scope">Search in</label>
+              <label htmlFor="scope" className="shrink-0">
+                Search in
+              </label>
               <select
                 id="scope"
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="max-w-xs truncate rounded border border-stone-200 bg-white px-1.5 py-0.5"
+                className="min-w-0 max-w-xs truncate rounded border border-stone-200 bg-white px-1.5 py-0.5 text-base sm:text-xs"
               >
                 <option value="all">All documents ({ready.length})</option>
                 {ready.map((f) => (
@@ -291,7 +329,7 @@ function Chat() {
 
       {/* Source viewer */}
       {source && (
-        <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md shadow-xl lg:static lg:z-auto lg:w-96 lg:shadow-none">
+        <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md shadow-xl lg:static lg:z-auto lg:w-96 lg:shrink-0 lg:shadow-none">
           <SourcePanel c={source} onClose={() => setSource(null)} />
         </div>
       )}

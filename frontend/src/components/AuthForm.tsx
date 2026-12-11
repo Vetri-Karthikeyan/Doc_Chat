@@ -27,7 +27,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className="flex min-h-full items-center justify-center px-4 py-16">
+    <main className="flex min-h-full items-center justify-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-8 block text-center text-lg font-semibold tracking-tight">
           DocChat
@@ -47,7 +47,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm outline-none focus:border-accent-600 focus:ring-2 focus:ring-accent-100"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-base outline-none sm:text-sm focus:border-accent-600 focus:ring-2 focus:ring-accent-100"
           />
           <label className="mt-4 block text-sm font-medium" htmlFor="password">
             Password
@@ -60,7 +60,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             autoComplete={isSignup ? "new-password" : "current-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm outline-none focus:border-accent-600 focus:ring-2 focus:ring-accent-100"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-base outline-none sm:text-sm focus:border-accent-600 focus:ring-2 focus:ring-accent-100"
           />
           {isSignup && <p className="mt-1 text-xs text-stone-500">At least 8 characters.</p>}
           {error && (

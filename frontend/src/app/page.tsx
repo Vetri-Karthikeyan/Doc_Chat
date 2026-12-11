@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-20">
+    <main className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-12 sm:py-20">
       <p className="text-sm font-medium text-accent-700">DocChat</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">Ask your documents. See where every answer came from.</h1>
-      <p className="mt-4 text-lg text-stone-600">
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Ask your documents. See where every answer came from.</h1>
+      <p className="mt-4 text-base text-stone-600 sm:text-lg">
         Upload contracts, policies, manuals and reports. Ask in plain language. Every answer cites the exact page it
         came from, and if the answer isn&apos;t in your documents, DocChat says so instead of guessing.
       </p>
